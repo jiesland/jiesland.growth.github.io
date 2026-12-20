@@ -1,0 +1,882 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BECOMING · Personal Growth Lab</title><style>
+:root{color-scheme:dark;--bg:#111416;--panel:#1a1e21;--line:#30383b;--muted:#a3adae;--accent:#a7c9b5;--text:#e8edeb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,sans-serif}header{padding:30px 5vw 20px;border-bottom:1px solid var(--line)}h1{font-size:30px;letter-spacing:5px;margin:0;color:var(--accent)}h2{font-size:23px;margin:0 0 12px}h3{font-size:16px;margin:0 0 12px}p{margin:8px 0;color:var(--muted)}nav{display:flex;gap:8px;flex-wrap:wrap;padding:16px 5vw;border-bottom:1px solid var(--line)}button,input,textarea,select{font:inherit;color:inherit;background:#121719;border:1px solid var(--line);border-radius:8px;padding:9px 12px}button{cursor:pointer}button:hover,button:focus-visible{border-color:var(--accent)}button.active,.primary{background:var(--accent);color:#14221b;border-color:var(--accent);font-weight:650}main{max-width:1100px;margin:auto;padding:28px 20px 70px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.weeks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.weeks button{text-align:left;min-height:65px}.weeks small{display:block;font-size:12px}label{display:block;margin:12px 0;color:var(--muted)}input,textarea,select{display:block;width:100%;margin-top:5px}textarea{min-height:85px;resize:vertical}input[type=date]{max-width:240px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.tag{font-size:12px;letter-spacing:2px;color:var(--accent)}.big{font-size:34px;color:var(--accent);font-weight:600}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:9px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}.bar{height:6px;background:#30383b;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}#status{position:fixed;bottom:12px;right:15px;background:#25382e;padding:8px 14px;border-radius:8px;max-width:90vw}#status:empty{display:none}a{color:var(--accent)}@media(max-width:650px){.weeks{grid-template-columns:repeat(3,1fr)}header{padding-top:20px}main{padding:18px 12px}.panel{padding:15px}} .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cal.single{grid-template-columns:1fr}.cell{min-height:86px;border:1px solid var(--line);border-radius:8px;padding:4px;overflow:hidden}.cell button{display:block;width:100%;text-align:left;padding:4px;font-size:11px;overflow-wrap:anywhere;margin-bottom:3px}.cell.today{border-color:var(--accent)}.dim{opacity:.4}.goal{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}.goal .goal{margin-left:12px}.goalhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.goal small{color:var(--muted)}@media(max-width:650px){.cell{min-height:65px;padding:2px}.cell button{font-size:10px;padding:2px}.goal .goal{margin-left:3px;padding:7px}}
+textarea::placeholder,input::placeholder{color:#879592;opacity:1}
+.cell.has-record{background:#203b2d;border-color:#55896b}
+.cell.has-record button{background:#192f24;color:#d2edda}
+.cell.today{box-shadow:inset 0 0 0 1px var(--accent)}
+.cell.dim.has-record{opacity:.75}
+.calendar-key{display:inline-block;background:#203b2d;border:1px solid #55896b;color:#d2edda;padding:0 7px;border-radius:5px}
+.goal{border:1px solid var(--goal-color);border-left-width:3px}
+.goal summary,.history-entry summary,.theory summary{cursor:pointer;color:var(--text);padding:4px 0}
+.goalhead{display:inline-flex;align-items:baseline;justify-content:space-between;width:calc(100% - 1.35em)}
+.goalhead strong{overflow-wrap:anywhere}
+.goal-details{padding-top:3px}
+.goal-editor,.journal-editor{scroll-margin-top:16px}
+.history-entry,.theory{border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0}
+.history-entry dl{margin:12px 0}
+.history-entry dt{font-weight:650}
+.history-entry dd{margin:2px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+.journal-intake{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:16px;min-width:0}
+.journal-intake legend{font-weight:650;padding:0 5px}
+.goal-context{font-size:.85em;color:var(--muted)}
+button:disabled{opacity:.5;cursor:default}
+.section-heading{margin-top:24px}
+.goal{
+  background:color-mix(in srgb,#345a43 calc(var(--goal-depth) * 12%),var(--panel));
+  border-color:color-mix(in srgb,var(--goal-color) 66%,#23382b);
+}
+.goal .priority{color:var(--goal-color);font-weight:700}
+.goal .bar i{background:var(--goal-color)}
+.experience-lists{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.experience-lists h3 small,#main h3 small{display:block;color:var(--muted);font-size:.84em;font-weight:500}
+.experience-card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.experience-card h4{margin:0 0 8px;overflow-wrap:anywhere}
+.experience-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.experience-tags{display:flex;flex-wrap:wrap;gap:6px}
+.experience-tags span{font-size:.86em;padding:1px 8px;border-radius:6px;background:#262f2b;color:#cbd9d1}
+.experience-tags .experience-status{background:#284534;color:#d7eddf}
+.experience-editor{scroll-margin-top:16px}
+.experience-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 12px}
+.experience-categories label{display:flex;align-items:center;gap:8px;margin:4px 0}
+.experience-categories input{width:auto;margin:0;accent-color:var(--accent)}
+.experience-map{max-width:610px;margin:20px 0 0}
+.map-y{font-size:.9em;margin-bottom:8px;color:var(--muted)}
+.map-grid{display:grid;grid-template-columns:18px repeat(5,minmax(0,1fr));gap:4px}
+.map-cell{display:grid;place-items:center;min-height:40px;background:#151d19;border:1px solid #33433a;border-radius:5px;padding:0}
+.map-cell.occupied{background:#31533e;color:#e6f4ea;font-weight:700}
+.map-cell[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.map-tick{display:grid;place-items:center;color:var(--muted);font-size:.85em}
+.map-x{text-align:center;color:var(--muted);font-size:.9em;margin-top:6px}
+.map-selection li{overflow-wrap:anywhere}
+.trend-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr))}
+.trend-card{margin:0;padding:12px;border:1px solid var(--line);border-radius:9px;min-width:0}
+.trend-card figcaption{font-weight:650}
+.trend-card svg{display:block;width:100%}
+.trend-card text{fill:#c0cac5;font-size:10px}
+.inspiration-actions{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.inspiration-actions label{flex:1;min-width:min(100%,220px);margin:0}
+.history-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px;align-items:end}
+.history-filters input[type=date]{max-width:none}
+.history-filters button{justify-self:start;margin:0 0 12px}
+.inspiration-tag{display:inline-block;padding:1px 8px;border-radius:6px;background:#284534;color:#d7eddf;font-size:.83em}
+.assessment{border:1px solid var(--line);border-radius:10px;margin:20px 0 16px;padding:0 12px}
+.assessment summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;padding:12px 0;font-weight:650;list-style:none}
+.assessment summary::-webkit-details-marker{display:none}
+.assessment-arrow{width:9px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px 0;flex:none}
+.assessment[open] .assessment-arrow{transform:rotate(225deg);margin-top:8px}
+</style></head><body><header><div class="tag">PERSONAL GROWTH LAB / 05</div><h1>BECOMING</h1><p>不是成为满分的人，而是拥有更多选择。</p></header><nav id="nav"></nav><main id="main"></main><div id="status" role="status"></div><script>
+const $=id=>document.getElementById(id), key='becoming-growth-v1';const date=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};const fresh=()=>({version:1,settings:{start:date(),project:''},daily:{},weekly:{},reviews:{},goals:[],experiences:[],inspirations:{}});let data=fresh();try{let x=localStorage.getItem(key);if(x)data=JSON.parse(x)}catch(e){setTimeout(()=>notice('无法读取本地存储，请使用备份。'),0)}
+const roadmap=[['觉察','建立基线','记录实际行为与时间，选择核心项目。'],['觉察','识别模式','捕捉3个典型情境（若有）。'],['实验','最小行动','尝试3次低风险最小行动。'],['实验','不完美表达','完成1件短作品，普通内容最多2轮集中修改。'],['实验','完成闭环','完成1个小成果。'],['巩固','聚焦','尝试将60%的个人项目时间投入核心项目。'],['巩固','简化','移除1个无效流程，开始或继续30天系统冻结实验。'],['巩固','持续积累','保持核心项目，新兴趣先记录。'],['巩固','恢复','中断后在下一次合适机会重新开始。'],['内化','自主行动','减少对规则的依赖，保持小成果。'],['内化','生活体验','安排两段无产出要求的自由时间。'],['内化','整合','对比基线与证据，决定继续、停止、开始。']];const dims=['行动力','表达力','专注力','简化能力','自我接纳'], prompts=['能够在未完全准备好时开始','能够接受不完美表达并完成','能够聚焦重要方向','系统支持行动而非占用行动','即使未达目标也能善待自己'],levels=['未观察','觉察','中断','替代','内化'];const dailyFields=[['action','实际开始或完成了什么？'],['feeling','今天的感受与体验'],['pattern','观察到的旧模式、触发情境'],['appreciation','今天值得欣赏的事（不必是成就）'],['next','下一次最小行动']];const weeklyFields=[['evidence','成长证据：做了什么过去可能不会做的事？'],['obstacle','阻碍、触发情境与可能的解释'],['appreciation','自我欣赏与生活体验'],['experiment','下周唯一实验与最小完成标准']];const reviewFields=[['reflection','变化、证据与认知更新'],['keep','Continue · 继续'],['stop','Stop · 停止'],['start','Start · 开始']];let tab='概览',day=date(),review=4;const cycleWeek = d=>Math.floor((Date.parse(d)-Date.parse(data.settings.start))/604800000)+1;
+const weekNow = ()=>Math.max(1,cycleWeek(date()));
+let week = weekNow(), routePreview = null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function notice(s){$('status').textContent=s;clearTimeout(window.nt);window.nt=setTimeout(()=>$('status').textContent='',3500)}function save(){try{localStorage.setItem(key,JSON.stringify(data));notice('已保存到当前浏览器');return true}catch(e){notice('本地保存失败，请立即导出备份');return false}}function go(t){tab=t;render()}function field(k,label,v){const placeholder=examples[k];return `<label>${label}<textarea id="${k}" ${placeholder?`placeholder="${esc(placeholder)}"`: ''}>${esc(v)}</textarea></label>`}function fields(arr,obj){return arr.map(([k,l])=>field(k,l,obj[k])).join('')}function read(arr){return Object.fromEntries(arr.map(([k])=>[k,$(k).value]))}function panel(content) {
+  return `<section class="panel">${content}</section>`;
+}
+
+const validWeekKey = value=>/^[1-9]\d*$/.test(value)&&Number.isSafeInteger(Number(value));
+const routeOverrides = ()=>data.settings.routeOverrides||{};
+
+function routeStage(calendarWeek) {
+  let anchorWeek = 1;
+  let anchorStage = 1;
+  for (const [key,stage] of Object.entries(routeOverrides())) {
+    const w = Number(key);
+    if (w>=anchorWeek&&w<=calendarWeek) {
+      anchorWeek = w;
+      anchorStage = stage;
+    }
+  }
+  return Math.min(roadmap.length,anchorStage+calendarWeek-anchorWeek);
+}
+
+const stageOptions = ()=>roadmap.map((r,i)=>[i+1,`W${i+1} · ${r[1]}`]);
+
+function updateRouteSelection() {
+  const target = Number($('route-week').value);
+  $('route-stage').value = routeStage(target);
+  $('route-reset').disabled = !Object.hasOwn(routeOverrides(),target);
+}
+
+function changeRoute(reset=false) {
+  const target = Number($('route-week').value);
+  const stage = Number($('route-stage').value);
+  const overrides = data.settings.routeOverrides??={};
+  if (reset) delete overrides[target];
+  else overrides[target] = stage;
+  routePreview = null;
+  save();
+  render();
+  $('route-week').value = target;
+  updateRouteSelection();
+  $('route-week').focus({preventScroll:true});
+}
+
+function overviewPage() {
+  const current = weekNow();
+  const activeStage = routeStage(current);
+  const shown = routePreview??activeStage;
+  const [phase,title,description] = roadmap[shown-1];
+  return panel(`<div class="tag">${routePreview&&shown!==activeStage?'预览':'当前阶段'} · W${shown} / 12 · ${phase}</div>
+    <h2>${title}</h2><p>${description}</p><p>核心项目：${esc(data.settings.project||'尚未设置')}</p>
+    <div class="actions"><button class="primary" onclick="openDay(date())">记录今天</button>
+    <button onclick="openWeek(weekNow())">本周复盘</button></div>`)
+    + `<div class="grid">
+    ${panel(`<div class="tag">当前路线阶段</div><div class="big">W${activeStage} / 12</div><div class="bar"><i style="width:${activeStage/12*100}%"></i></div><p>日历第 ${current} 周</p>`)}
+    ${panel(`<div class="tag">已保存记录</div><div class="big">${Object.keys(data.daily).length} 日</div><p>${Object.keys(data.weekly).length} 次周复盘</p>`)}
+    </div>`
+    + calendarPage()
+    + panel(`<h3>12 周路线图</h3><div class="weeks">
+    ${roadmap.map((r,i)=>`<button class="${shown===i+1?'active':''}" aria-pressed="${shown===i+1}" onclick="routePreview=${i+1};render()">W${String(i+1).padStart(2,'0')}<small>${r[1]}${activeStage===i+1?' · 当前':''}</small></button>`).join('')}</div>
+    <h3 class="section-heading">调整路线阶段</h3>
+    <p>可以为本周或下周指定一个阶段。之后每个日历周默认前进一个阶段，到 W12 停留。周复盘仍按实际周次保存。</p>
+    <div class="grid">
+      <label>应用到<select id="route-week" onchange="updateRouteSelection()">${options([[current,`本周 · 第 ${current} 周`],[current+1,`下周 · 第 ${current+1} 周`]],current)}</select></label>
+      <label>路线阶段<select id="route-stage">${options(stageOptions(),activeStage)}</select></label>
+    </div>
+    <div class="actions"><button class="primary" onclick="changeRoute()">保存阶段调整</button>
+      <button id="route-reset" onclick="changeRoute(true)" ${Object.hasOwn(routeOverrides(),current)?'':'disabled'}>撤销该周的调整</button></div>`)
+    + panel('<h3>五个成长方向</h3>'+dims.map((d,i)=>`<p><strong>${d}</strong> · ${prompts[i]}</p>`).join(''));
+}
+
+const coachingNoteField = ['coachingNotes','心理咨询 / Life Coach 对话笔记'];
+
+function weeklyPage() {
+  const w = data.weekly[week]||{};
+  const current = weekNow();
+  const weeks = [...new Set([...Object.keys(data.weekly).map(Number),...Array.from({length:Math.max(12,current+1)},(_,i)=>i+1),week])].sort((a,b)=>a-b);
+  const stage = routeStage(week);
+  return panel(`<h2>每周复盘</h2>${weeklyTheory()}
+    <label>日历周次<select id="weekly-week" onchange="openWeek(Number(this.value))">${options(weeks.map(n=>[n,`第 ${n} 周 · W${routeStage(n)} ${roadmap[routeStage(n)-1][1]}${n===current?'（本周）':''}`]),week)}</select></label>
+    <p>${addDays(data.settings.start,(week-1)*7)} 至 ${addDays(data.settings.start,week*7-1)} · ${roadmap[stage-1][2]}</p>
+    <h3 class="section-heading">本周反思</h3>${fields(weeklyFields,w)}
+    ${field(...coachingNoteField,w.coachingNotes)}
+    <details class="assessment" id="weekly-assessment" open>
+      <summary>五维度自评与行为阶段<span class="assessment-arrow" aria-hidden="true"></span></summary>
+      <p>0–10 分用于观察同一维度随时间的变化。</p>
+    ${dims.map((d,i)=>`<div class="grid"><label>${d} · ${prompts[i]}<input id="s${i}" type="number" min="0" max="10" step="1" placeholder="例如 6" value="${esc(w.scores?.[i])}"></label>
+      <label>${d}的成长阶段<select id="l${i}">${options(levels.map((level,j)=>[j,level]),w.levels?.[i]??0)}</select></label></div>`).join('')}
+    </details>
+    <button class="primary" onclick="saveWeek()">保存周复盘</button>`)
+    + '<section class="panel" id="weekly-trends">'+weeklyTrends()+'</section>';
+}
+
+function weeklyTrends() {
+  const title = '<h3>五维度趋势图</h3>';
+  const weeks = Object.keys(data.weekly).map(Number).sort((a,b)=>a-b);
+  const isScore = value=>Number.isInteger(value)&&value>=0&&value<=10;
+  if (!weeks.some(n=>dims.some((_,i)=>isScore(data.weekly[n].scores?.[i])))) {
+    return title+'<p>保存至少一项自评分后，即可在这里查看趋势。</p>';
+  }
+  const width = Math.max(360,weeks.length*34+30);
+  const x = i=>22+i*(width-40)/Math.max(weeks.length-1,1);
+  const y = v=>70-v*6;
+  const charts = dims.map((dim,i)=>{
+    const scores = weeks.map(n=>data.weekly[n].scores?.[i]);
+    return `<figure class="trend-card"><figcaption>${dim}</figcaption><div class="scroll">
+      <svg viewBox="0 0 ${width} 94" style="min-width:${Math.round(width*.75)}px" role="img" aria-label="${dim}：${scores.map((v,j)=>isScore(v)?`第${weeks[j]}周 ${v}分`:'').filter(Boolean).join('，')||'暂无评分'}">
+      ${[0,5,10].map(v=>`<line x1="20" x2="${width-12}" y1="${y(v)}" y2="${y(v)}" stroke="#43534a"/><text x="1" y="${y(v)+3}">${v}</text>`).join('')}
+      ${scores.map((v,j)=>isScore(v)&&isScore(scores[j-1])&&weeks[j]===weeks[j-1]+1?`<line x1="${x(j-1)}" y1="${y(scores[j-1])}" x2="${x(j)}" y2="${y(v)}" stroke="#9ec9ac" stroke-width="2"/>`:'').join('')}
+      ${scores.map((v,j)=>isScore(v)?`<circle cx="${x(j)}" cy="${y(v)}" r="4" fill="#b8e4c5"><title>第 ${weeks[j]} 周 · ${v} 分</title></circle>`:'').join('')}
+      ${weeks.map((n,j)=>`<text x="${x(j)}" y="88" text-anchor="middle">${n}</text>`).join('')}
+      </svg></div></figure>`;
+  });
+  return title+'<p>横轴为已保存的日历周次。空白评分留空，跨过缺失的周次时折线断开。</p><div class="grid trend-grid">'+charts.join('')+'</div>';
+}
+
+function render() {
+  const pages = {
+    '概览':overviewPage,'目标管理':goalPage,'每日记录':dailyPage,'体验记录':experiencePage,
+    '每周复盘':weeklyPage,'阶段回顾':phaseReviewPage,'设置与备份':settingsPage
+  };
+  $('nav').innerHTML = Object.keys(pages).map(t=>`<button class="${tab===t?'active':''}" ${tab===t?'aria-current="page"':''} onclick="${t==='每周复盘'?'openWeek(weekNow())':`go('${t}')`}">${t}</button>`).join('');
+  $('main').innerHTML = pages[tab]();
+  if (tab==='目标管理') $('main').querySelectorAll('.goal').forEach(card=>{
+    card.addEventListener('toggle',()=>goalOpen.set(card.dataset.stateKey,card.open));
+  });
+}
+
+function saveWeek() {
+  const scores = dims.map((_,i)=>$('s'+i).value===''?null:Number($('s'+i).value));
+  const invalid = dims.findIndex((_,i)=>$('s'+i).validity.badInput||
+    (scores[i]!==null&&(!Number.isInteger(scores[i])||scores[i]<0||scores[i]>10)));
+  if (invalid!==-1) {
+    $('weekly-assessment').open = true;
+    $('s'+invalid).focus();
+    return notice('评分须为 0–10 的整数');
+  }
+  data.weekly[week] = {...data.weekly[week],scores,levels:dims.map((_,i)=>Number($('l'+i).value)),...read([...weeklyFields,coachingNoteField])};
+  save();
+  $('weekly-trends').innerHTML = weeklyTrends();
+}
+
+function phaseReviewPage() {
+  return panel(`<h2>阶段回顾</h2><p>阅读这一阶段的周复盘，回顾变化与证据。</p>
+    <label>回顾节点<select onchange="review=Number(this.value);render()">${options([4,8,12].map(n=>[n,`W${n}`]),review)}</select></label>
+    ${fields(reviewFields,data.reviews[review]||{})}
+    <button class="primary" onclick="data.reviews[review]=read(reviewFields);save()">保存阶段回顾</button>`);
+}
+
+function settingsPage() {
+  return panel(`<h2>周期设置</h2><label>开始日期<input id="startdate" type="date" value="${esc(data.settings.start)}"></label>
+    <label>12 周核心项目<input id="project" value="${esc(data.settings.project)}" placeholder="例如：完成一个个人作品集"></label>
+    <button class="primary" onclick="saveSettings()">保存设置</button>
+    <p>调整开始日期会重新计算每周的日期范围。周复盘与路线调整按周序号保留，日记仍按原日期保存。</p>`)
+    + panel(`<h3>数据与隐私</h3><p>数据保存在当前浏览器。更换浏览器或网站地址时，可通过 JSON 备份迁移。</p>
+      <div class="actions"><button onclick="download()">导出 JSON</button><button onclick="$('importfile').click()">导入备份</button>
+      <button onclick="if(confirm('清空所有记录？此操作无法撤销。')){data=fresh();resetGrowthUI();save();render()}">清空数据</button></div>
+      <input id="importfile" type="file" accept=".json,application/json" style="display:none" onchange="importData(this)">`);
+}
+
+function saveSettings() {
+  if (!isDate($('startdate').value)) return notice('请选择有效的开始日期');
+  data.settings.start = $('startdate').value;
+  data.settings.project = $('project').value;
+  week = weekNow();
+  routePreview = null;
+  save();
+  render();
+}
+
+function resetGrowthUI() {
+  resetGoalUI();
+  experienceEditing = null;
+  routePreview = null;
+  historyFilters = {date:'',keyword:'',category:''};
+  week = weekNow();
+}
+
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='becoming-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function importData(el){try{let x=JSON.parse(await el.files[0].text());const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);if(x.version!==1||!obj(x.settings)||!/^\d{4}-\d{2}-\d{2}$/.test(x.settings.start)||!Number.isFinite(Date.parse(x.settings.start))||typeof x.settings.project!=='string'||!obj(x.daily)||!obj(x.weekly)||!obj(x.reviews)||Object.entries(x.daily).some(([k,v])=>!/^\d{4}-\d{2}-\d{2}$/.test(k)||!obj(v))||Object.entries(x.weekly).some(([k,v])=>!validWeekKey(k)||!obj(v))||Object.values(x.reviews).some(v=>!obj(v))||
+  (x.settings.routeOverrides!==undefined&&(!obj(x.settings.routeOverrides)||
+  Object.entries(x.settings.routeOverrides).some(([k,v])=>!validWeekKey(k)||!Number.isInteger(v)||v<1||v>roadmap.length)))||
+  (x.inspirations!==undefined&&(!obj(x.inspirations)||
+    Object.entries(x.inspirations).some(([d,entries])=>!isDate(d)||!Array.isArray(entries)||!entries.every(validInspiration))))||
+  (x.experiences!==undefined&&(!Array.isArray(x.experiences)||!x.experiences.every(validExperience))))throw Error();if(confirm('导入将替换当前所有记录，确定继续？')){data=x;data.goals=Array.isArray(x.goals)?x.goals:[];resetGrowthUI();save();render()}}catch(e){notice('无法导入：备份格式无效')}}
+ 
+const intakeFields = [
+  ['intake','今天看了、听了或读了什么？'],
+  ['intakeFeeling','有什么感受、想法或疑问？'],
+];
+const examples = {
+  action:'例如：听朋友讲了一段童年回忆，试着问了一个开放式问题。',
+  feeling:'例如：聊天开始时有些紧张，听到她描述街道时，我变得很投入。',
+  pattern:'例如：一想到可能被评价，我就开始反复改第一句话。',
+  appreciation:'例如：今天给自己留了半小时散步，回来后轻松了一些。',
+  next:'例如：如果明晚吃完饭还有精力，我就剪第一段 30 秒素材。',
+  intake:'例如：播客《城市里的声音》第 3 集，关于人如何记住一条街。',
+  intakeFeeling:'例如：听到老店关门那段很触动，想起外婆讲过的旧街。我愿意再找一集类似的节目。',
+  evidence:'例如：两次在开工前只做了 10 分钟准备，随后各完成一段粗剪。',
+  obstacle:'例如：三次拖延都出现在晚上。可能是太累，也可能是下一步没想清楚。',
+  appreciation:'例如：周六和朋友散步，轻松了一点。那段时间没有安排任何产出。',
+  experiment:'例如：如果周二晚饭结束，我就试剪 10 分钟。导出一版草稿就算完成。',
+  coachingNotes:'记下这次对话里想保留的观察、问题或提醒。',
+};
+
+function theory(title, content) {
+  return `<details class="theory"><summary>${title}</summary>${content}</details>`;
+}
+
+const inspirationCategories = ['创作灵感','工作反思','生活反思','学习思考','其他'];
+let historyFilters = {date:'',keyword:'',category:''};
+
+function validInspiration(entry) {
+  return entry&&typeof entry.text==='string'&&entry.text.trim()&&inspirationCategories.includes(entry.category);
+}
+
+function inspirationCapture() {
+  return panel(`<h2>随手灵感</h2>
+    <form onsubmit="event.preventDefault();saveInspiration()">
+      <label>今天的灵感<textarea id="inspiration-text" required placeholder="记下一闪而过的想法。"></textarea></label>
+      <div class="inspiration-actions">
+        <label>分类标记<select id="inspiration-category" required>
+          ${options([['','选择分类'],...inspirationCategories.map(label=>[label,label])],'')}
+        </select></label>
+        <button class="primary">保存灵感</button>
+      </div>
+    </form>`);
+}
+
+function saveInspiration() {
+  const text = $('inspiration-text').value.trim();
+  const category = $('inspiration-category').value;
+  if (!validInspiration({text,category})) return notice('请填写灵感并选择分类');
+  const today = date();
+  const all = data.inspirations??={};
+  const previous = all[today];
+  all[today] = [...(previous||[]),{text,category}];
+  if (!save()) {
+    if (previous) all[today] = previous;
+    else delete all[today];
+    return;
+  }
+  $('inspiration-text').value = '';
+  $('inspiration-text').focus({preventScroll:true});
+  refreshHistory();
+}
+
+function historyPanel() {
+  const results = matchingHistory();
+  return panel(`<h3>历史记录</h3>
+    <form id="history-filters" class="history-filters" role="search" aria-label="筛选历史记录"
+      onsubmit="event.preventDefault()">
+      <label>记录日期<input type="date" name="date" value="${esc(historyFilters.date)}" onchange="filterHistory(this.form)"></label>
+      <label>关键词<input type="search" name="keyword" value="${esc(historyFilters.keyword)}" oninput="filterHistory(this.form)" placeholder="搜索日记或灵感"></label>
+      <label>分类标记<select name="category" onchange="filterHistory(this.form)">${options([['','全部分类'],...inspirationCategories.map(label=>[label,label])],historyFilters.category)}</select></label>
+      <button type="button" onclick="clearHistoryFilters(this.form)">清除筛选</button>
+    </form>
+    <p id="history-count" aria-live="polite">${historyCount(results)}</p>
+    <div id="history-results">${historyResults(results)}</div>`);
+}
+
+function filterHistory(form) {
+  const {date,keyword,category} = form.elements;
+  historyFilters = {date:date.value,keyword:keyword.value,category:category.value};
+  refreshHistory();
+}
+
+function clearHistoryFilters(form) {
+  form.elements.date.value = '';
+  form.elements.keyword.value = '';
+  form.elements.category.value = '';
+  filterHistory(form);
+}
+
+function matchingHistory() {
+  const inspirations = data.inspirations||{};
+  const dates = [...new Set([...Object.keys(data.daily),...Object.keys(inspirations)])].sort().reverse();
+  const keyword = historyFilters.keyword.trim().toLowerCase();
+  const {date: selectedDate,category} = historyFilters;
+  const matchesKeyword = value=>String(value??'').toLowerCase().includes(keyword);
+
+  return dates.filter(d=>!selectedDate||d===selectedDate).flatMap(d=>{
+    const journal = data.daily[d];
+    const fields = journal ? [...dailyFields,...intakeFields].filter(([key])=>String(journal[key]??'').trim()) : [];
+    const showJournal = Boolean(journal)&&!category&&(!keyword||fields.some(([key])=>matchesKeyword(journal[key])));
+    const notes = (inspirations[d]||[]).filter(note=>(!category||note.category===category)&&
+      (matchesKeyword(note.text)||matchesKeyword(note.category))).reverse();
+    return showJournal||notes.length ? [{day:d,journal,showJournal,fields,notes}] : [];
+  });
+}
+
+function historyCount(results) {
+  return results.length ? `找到 ${results.length} 天的记录` : '未找到记录。';
+}
+
+function historyResults(results) {
+  return results.map(({day:d,journal,showJournal,fields,notes})=>{
+    const summary = [esc(d),showJournal?'日记':'',notes.length?`${notes.length} 条灵感`:''].filter(Boolean).join(' · ');
+    const journalPreview = fields.length
+      ? `<dl>${fields.map(([key,label])=>`<dt>${label}</dt><dd>${esc(journal[key])}</dd>`).join('')}</dl>`
+      : '<p>这一天没有填写日记内容。</p>';
+    const notesPreview = notes.length
+      ? `<dl>${notes.map(note=>`<dt><span class="inspiration-tag">${esc(note.category)}</span></dt><dd>${esc(note.text)}</dd>`).join('')}</dl>`
+      : '';
+    return `<details class="history-entry" ${historyFilters.date?'open':''}>
+      <summary>${summary}</summary>${notesPreview}
+      ${showJournal?`${journalPreview}<button onclick="editDay(this.dataset.day)" data-day="${esc(d)}">打开编辑</button>`:''}
+    </details>`;
+  }).join('');
+}
+
+function refreshHistory() {
+  const results = matchingHistory();
+  $('history-count').textContent = historyCount(results);
+  $('history-results').innerHTML = historyResults(results);
+}
+
+function dailyPage() {
+  const record = data.daily[day] || {};
+  return inspirationCapture()+`<section class="panel journal-editor" id="journal-editor">
+    <h2>每日记录</h2><p>选今天值得记住的一两件事，留空也可以。</p>
+    <label>日期<input id="journal-date" type="date" value="${day}" onchange="day=this.value||day;render()"></label>
+    ${theory('为什么记录这些？',`<p><strong>行动、感受和情境</strong>帮助你回看具体发生的事。对照几次相似经历，可以看看哪些反应常一起出现，哪些只在特定情境发生。</p>
+    <p><strong>欣赏与内容摄入</strong>把注意力放到日常体验：什么让你投入，哪一段引起共鸣，你愿意再接触什么。</p>
+    <p><strong>下一次行动</strong>可以写成「如果遇到某个情境，我就试一个小动作」，让自己知道何时开始。</p>
+    <p><a href="https://pubmed.ncbi.nlm.nih.gov/26479070/" target="_blank" rel="noopener">Harkin 等（2016）· 进展监测</a> · <a href="https://doi.org/10.1037/0003-066X.54.7.493" target="_blank" rel="noopener">Gollwitzer（1999）· 执行意图</a></p>`)}
+    ${fields(dailyFields,record)}
+    <fieldset class="journal-intake"><legend>今日内容摄入与感受</legend>${fields(intakeFields,record)}</fieldset>
+    <div class="actions"><button class="primary" onclick="saveDay()">保存日记</button>
+    <button onclick="deleteDay()">删除</button></div></section>
+    ${historyPanel()}`;
+}
+
+function weeklyTheory() {
+  return theory('为什么这样复盘？',`<p><strong>成长证据</strong>帮助你对照做过的事、当时的感受和结果。自评可用来观察你对同一能力的感受如何变化，写下一件具体经历会让数字更容易解释。</p>
+    <p><strong>阻碍与自我欣赏</strong>提醒你回看当时的环境、资源和生活体验。可以比较哪一次更顺利，当时有什么条件，以及哪些事即使没有产出也值得保留。</p>
+    <p><strong>下周实验</strong>把本周的一个发现变成可观察的小计划。下次复盘可以看看它在什么条件下奏效，再决定如何调整。</p>
+    <p><a href="https://doi.org/10.1207/s15430421tip4102_2" target="_blank" rel="noopener">Zimmerman（2002）· 自我调节学习</a> · <a href="https://doi.org/10.1037/0003-066X.54.7.493" target="_blank" rel="noopener">Gollwitzer（1999）· 执行意图</a></p>`);
+}
+
+function saveDay() {
+  data.daily[day] = {...data.daily[day],...read([...dailyFields,...intakeFields])};
+  save();
+  refreshHistory();
+}
+
+function deleteDay() {
+  if (!data.daily[day]) return notice('这一天没有已保存的日记');
+  if (!confirm('删除这一天的记录？')) return;
+  delete data.daily[day];
+  save();
+  for (const [key] of [...dailyFields,...intakeFields]) $(key).value = '';
+  refreshHistory();
+}
+
+function editDay(d) {
+  openDay(d);
+  focusEditor('journal-editor','journal-date');
+}
+
+function focusEditor(sectionId, inputId) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $(sectionId).scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});
+  $(inputId).focus({preventScroll:true});
+}
+
+let calDate = date(), calMode = '月';
+let goalSort = 'priority', priorityFilter = 'all', kindFilter = 'all';
+let editing = null, parentDraft = '', editingOccurrence = '';
+const goalOpen = new Map();
+const kinds = {goal:'目标',task:'任务',project:'项目'};
+const frequencies = {once:'一次性',daily:'每天',weekly:'每周',monthly:'每月',yearly:'每年'};
+const priorityGreens = ['#b8e4c5','#8fbd9d','#729e82','#608a71'];
+const addDays = (d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+const weekday = d=>new Date(Date.parse(d)).getUTCDay();
+const goals = ()=>data.goals||(data.goals=[]);
+const children = id=>goals().filter(g=>g.parent===id);
+const frequency = g=>Object.hasOwn(frequencies,g.frequency)?g.frequency:'once';
+const isDate = d=>typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  Number.isFinite(Date.parse(d)) && addDays(d,0)===d;
+
+function resetGoalUI() {
+  editing = null;
+  parentDraft = '';
+  editingOccurrence = '';
+  goalOpen.clear();
+}
+
+function calMove(n) {
+  if (calMode==='月') {
+    const month = new Date(calDate.slice(0,7)+'-01T00:00:00Z');
+    month.setUTCMonth(month.getUTCMonth()+n);
+    calDate = month.toISOString().slice(0,10);
+  } else {
+    calDate = addDays(calDate,n*(calMode==='周'?7:1));
+  }
+  render();
+}
+
+function openDay(d) {
+  day = d;
+  go('每日记录');
+}
+function openWeek(w) {
+  week = w;
+  go('每周复盘');
+}
+
+function dateParts(d) {
+  return d.split('-').map(Number);
+}
+
+function occurrenceInMonth(year,month,dayOfMonth) {
+  const first = `${String(year).padStart(4,'0')}-${String(month).padStart(2,'0')}-01`;
+  const end = new Date(Date.parse(first));
+  end.setUTCMonth(end.getUTCMonth()+1,0);
+  return addDays(first,Math.min(dayOfMonth,end.getUTCDate())-1);
+}
+
+function occursOn(g,d) {
+  if (!isDate(g.due)||d<g.due) return false;
+  const [year,month] = dateParts(d);
+  const [,firstMonth,firstDay] = dateParts(g.due);
+  switch (frequency(g)) {
+    case 'daily': return true;
+    case 'weekly': return weekday(d)===weekday(g.due);
+    case 'monthly': return d===occurrenceInMonth(year,month,firstDay);
+    case 'yearly': return month===firstMonth&&d===occurrenceInMonth(year,month,firstDay);
+    default: return d===g.due;
+  }
+}
+
+function referenceOccurrence(g) {
+  const today = date();
+  if (!isDate(g.due)||g.due>=today||frequency(g)==='once') return g.due;
+  // Every supported recurrence has at least one occurrence in the preceding 366 days.
+  for (let d=today, i=0;i<=366;i++,d=addDays(d,-1)) {
+    if (occursOn(g,d)) return d;
+  }
+  return g.due;
+}
+
+function completedOn(g,d) {
+  if (!d||d===g.due||frequency(g)==='once') return Boolean(g.done);
+  return Array.isArray(g.completedDates)&&g.completedDates.includes(d);
+}
+
+function calendarPage() {
+  const first = calDate.slice(0,7)+'-01';
+  const start = calMode==='月'?addDays(first,-weekday(first)):
+    calMode==='周'?addDays(calDate,-weekday(calDate)):calDate;
+  const count = calMode==='月'?42:calMode==='周'?7:1;
+  const allDates = Array.from({length:count},(_,i)=>addDays(start,i));
+  const visible = allDates.filter(d=>calMode!=='月'||d.slice(0,7)===calDate.slice(0,7));
+  const leaves = goals().filter(g=>!children(g.id).length);
+  const indexById = new Map(goals().map((g,i)=>[g.id,i]));
+  const cells = allDates.map(d=>{
+    const w = cycleWeek(d);
+    const stage = w>=1?routeStage(w):0;
+    const weekEnd = w>=1&&d===addDays(data.settings.start,w*7-1);
+    const milestone = weekEnd&&[4,8,12].includes(stage)&&(w===1||routeStage(w-1)!==stage);
+    const tasks = leaves.filter(g=>occursOn(g,d));
+    return {d,w,stage,weekEnd,milestone,tasks,daily:Boolean(data.daily[d]),
+      weekly:Boolean(weekEnd&&data.weekly[w]),reviewed:Boolean(milestone&&data.reviews[stage])};
+  });
+  const inView = cells.filter(cell=>visible.includes(cell.d));
+  const weeks = [...new Set(visible.map(cycleWeek).filter(w=>w>=1))];
+  const completed = inView.reduce((n,cell)=>n+cell.tasks.filter(g=>completedOn(g,cell.d)).length,0);
+  const scheduled = inView.reduce((n,cell)=>n+cell.tasks.length,0);
+  return panel(`<h3>实践日历</h3><div class="actions">
+    ${['日','周','月'].map(m=>`<button class="${calMode===m?'active':''}" onclick="calMode='${m}';render()">${m}</button>`).join('')}
+    <button aria-label="上一段" onclick="calMove(-1)">‹</button><button onclick="calDate=date();render()">今天</button>
+    <button aria-label="下一段" onclick="calMove(1)">›</button>
+    <input aria-label="日历日期" type="date" value="${calDate}" onchange="calDate=this.value||calDate;render()"></div>
+    <h3>${calMode==='月'?calDate.slice(0,7):calMode==='日'?calDate:visible[0]+' — '+visible.at(-1)}</h3>
+    <p>日记 ${inView.filter(cell=>cell.daily).length}/${visible.length} · 周复盘 ${weeks.filter(w=>data.weekly[w]).length}/${weeks.length} · 阶段回顾 ${inView.filter(cell=>cell.reviewed).length}/${inView.filter(cell=>cell.milestone).length} · 到期目标 / 项目 / 任务 ${completed}/${scheduled}</p>
+    <div class="cal ${calMode==='日'?'single':''}">${calMode==='日'?'':['日','一','二','三','四','五','六'].map(x=>`<small class="weekday">${x}</small>`).join('')}
+    ${cells.map(cell=>`<div data-date="${cell.d}" class="cell ${cell.d===date()?'today':''} ${visible.includes(cell.d)?'':'dim'} ${cell.daily||cell.weekly||cell.reviewed||cell.tasks.length?'has-record':''}">
+      <button aria-label="${cell.d}${cell.daily?' · 已有日记':' · 打开日记'}" onclick="openDay('${cell.d}')">${Number(cell.d.slice(-2))} ${cell.daily?'✓ 日记':'·'}</button>
+      ${cell.weekEnd?`<button onclick="openWeek(${cell.w})">第 ${cell.w} 周 ${cell.weekly?'✓':'待复盘'}</button>`:''}
+      ${cell.milestone?`<button onclick="review=${cell.stage};go('阶段回顾')">阶段 ${cell.reviewed?'✓':'待记录'}</button>`:''}
+      ${cell.tasks.map(g=>`<button title="${esc(g.title)}" onclick="openGoal(${indexById.get(g.id)},'${cell.d}')">${completedOn(g,cell.d)?'✓':'○'} ${esc(g.title)}</button>`).join('')}
+    </div>`).join('')}</div>
+    <p><span class="calendar-key">有记录或安排</span> 绿色日期包含日记、已保存的复盘或回顾，或到期事项。✓ 表示已保存或已完成。</p>`);
+}
+
+function progress(g, occurrences) {
+  const nested = children(g.id);
+  if (!nested.length) {
+    if (!occurrences.has(g.id)) occurrences.set(g.id,referenceOccurrence(g));
+    return [completedOn(g,occurrences.get(g.id))?1:0,1];
+  }
+  return nested.map(child=>progress(child,occurrences)).reduce(
+    ([done,total],[childDone,childTotal])=>[done+childDone,total+childTotal],[0,0]);
+}
+
+const titleOrder = new Intl.Collator('zh-CN-u-co-pinyin',{numeric:true,sensitivity:'base'});
+function compareGoals(a,b,progressById) {
+  switch (goalSort) {
+    case 'due': return (a.due||'9999-99-99').localeCompare(b.due||'9999-99-99');
+    case 'progress': {
+      const [aDone,aTotal] = progressById.get(a.id);
+      const [bDone,bTotal] = progressById.get(b.id);
+      return bDone/bTotal-aDone/aTotal;
+    }
+    case 'title': return titleOrder.compare(a.title,b.title);
+    default: return Number(a.priority)-Number(b.priority);
+  }
+}
+
+function goalMatches(g) {
+  return (priorityFilter==='all'||String(g.priority)===priorityFilter) &&
+    (kindFilter==='all'||g.kind===kindFilter);
+}
+
+function goalCard(g,context,depth=0) {
+  const {occurrences,progressById,indices,filterKey} = context;
+  const nested = children(g.id);
+  const visibleChildren = nested.sort((a,b)=>compareGoals(a,b,progressById))
+    .map(child=>goalCard(child,context,depth+1)).join('');
+  const matches = goalMatches(g);
+  if (!matches&&!visibleChildren) return '';
+  const index = indices.get(g.id);
+  const stateKey = JSON.stringify([g.id,filterKey]);
+  const opened = goalOpen.get(stateKey) ?? (filterKey!=='all/all'&&Boolean(visibleChildren));
+  const [done,total] = progressById.get(g.id);
+  const percent = Math.round(done/total*100);
+  const repeat = frequency(g)!=='once';
+  const occurrence = occurrences.get(g.id);
+  const occurrenceText = repeat&&occurrence?` · ${occurrence}`:'';
+  const doneOnOccurrence = completedOn(g,occurrence);
+  const kind = g.kind==='goal'&&g.parent?'子目标':kinds[g.kind]||'目标';
+  return `<details class="goal" data-goal-index="${index}" data-state-key="${esc(stateKey)}" style="--goal-color:${priorityGreens[Number(g.priority)-1]||priorityGreens[2]};--goal-depth:${Math.min(depth,4)}" ${opened?'open':''}>
+    <summary><span class="goalhead"><strong>${esc(g.title)}</strong><small><span class="priority">P${esc(g.priority)}</span> · ${kind}${repeat?' · '+frequencies[frequency(g)]:''}</small></span></summary>
+    <div class="goal-details">
+      ${matches?'':'<p class="goal-context">匹配事项的上级</p>'}
+      ${g.note?`<p>${esc(g.note)}</p>`:''}
+      ${g.due?`<p>${repeat?'首次安排':'截止'} ${esc(g.due)}</p>`:''}
+      <div class="bar"><i style="width:${percent}%"></i></div><small>${done}/${total} · ${percent}%</small>
+      <div class="actions">
+      ${nested.length?'':`<button onclick="toggleGoal(${index})">${doneOnOccurrence?'撤销完成':'标记完成'}${esc(occurrenceText)}</button>`}
+      <button onclick="openGoal(${index})">编辑</button>
+      ${g.kind==='task'?'':`<button onclick="openGoal(-1,\'\',${index})">＋ 拆分</button>`}
+      <button onclick="removeGoal(${index})">删除</button></div>
+      ${visibleChildren}
+    </div></details>`;
+}
+
+function options(items,current) {
+  return items.map(([v,label])=>`<option value="${esc(v)}" ${String(v)===String(current)?'selected':''}>${esc(label)}</option>`).join('');
+}
+
+function goalPage() {
+  const all = goals();
+  const occurrences = new Map();
+  const progressById = new Map();
+  for (const g of all) progressById.set(g.id,progress(g,occurrences));
+  const context = {occurrences,progressById,indices:new Map(all.map((g,i)=>[g.id,i])),
+    filterKey:[priorityFilter,kindFilter].join('/')};
+  const cards = all.filter(g=>!g.parent)
+    .sort((a,b)=>compareGoals(a,b,progressById)).map(g=>goalCard(g,context)).join('');
+  const g = all.find(item=>item.id===editing)||{};
+  const parent = g.parent??parentDraft;
+  const lower = descendants(g.id);
+  const parentOptions = all.filter(x=>x.kind!=='task'&&x.id!==g.id&&!lower.includes(x.id)).map(x=>[x.id,x.title]);
+  const priorities = [1,2,3,4].map((n,i)=>[n,`P${n} · ${['最高','高','普通','低'][i]}`]);
+  const editingDate = editingOccurrence&&occursOn(g,editingOccurrence)&&!lower.length?editingOccurrence:'';
+  return panel(`<h2>目标管理</h2><p>展开事项可查看进度和下级。重复事项按每项最近一次安排计算列表进度。</p>
+    <div class="grid">
+      <label>排序<select onchange="goalSort=this.value;render()">${options([['priority','优先级'],['due','截止日期'],['progress','完成进度'],['title','标题（拼音 / A–Z）']],goalSort)}</select></label>
+      <label>优先级筛选<select onchange="priorityFilter=this.value;render()">${options([['all','全部优先级'],...priorities],priorityFilter)}</select></label>
+      <label>类型筛选<select onchange="kindFilter=this.value;render()">${options([['all','全部类型'],...Object.entries(kinds)],kindFilter)}</select></label>
+    </div>
+    <div class="actions"><button class="primary" onclick="openGoal(-1)">新增目标 / 项目 / 任务</button></div>
+    ${cards||(all.length?'<p>没有符合筛选条件的事项。</p>':'<p>暂无目标。</p>')}`)
+    +`<section class="panel goal-editor" id="goal-editor">
+      <h3>${editing?'编辑目标 / 项目 / 任务':'新增目标 / 项目 / 任务'}</h3>
+      ${editingDate?`<div class="actions"><span>${editingDate} 的安排</span>
+        <button id="occurrence-done" onclick="toggleGoal(${context.indices.get(g.id)},'${editingDate}')">${completedOn(g,editingDate)?'撤销完成':'标记完成'}</button></div>`:''}
+      <label>名称<input id="gt" value="${esc(g.title)}"></label>
+      <label>上级目标或项目<select id="gp">${options([['','无（独立事项）'],...parentOptions],parent)}</select></label>
+      <div class="grid">
+        <label>类型<select id="gk">${options(Object.entries(kinds),g.kind||'goal')}</select></label>
+        <label>优先级<select id="gr">${options(priorities,g.priority||2)}</select></label>
+        <label>截止日期 / 首次安排<input id="gd" type="date" value="${esc(g.due)}"></label>
+        <label>任务频率<select id="gf" aria-describedby="frequency-help">${options(Object.entries(frequencies),frequency(g))}</select></label>
+      </div>
+      <p id="frequency-help">设置首次日期后，日历会按频率安排末级事项。每月或每年没有对应日期时，安排在当月最后一天。</p>
+      <label>说明 / 完成标准<textarea id="gn">${esc(g.note)}</textarea></label>
+      <div class="actions"><button class="primary" onclick="saveGoal()">保存</button><button onclick="closeGoal()">取消 / 新建</button></div>
+    </section>`;
+}
+
+function descendants(id) {
+  if (!id) return [];
+  return children(id).flatMap(g=>[g.id,...descendants(g.id)]);
+}
+
+function openGoal(index,occurrence='',parentIndex=-1) {
+  editing = goals()[index]?.id??null;
+  parentDraft = goals()[parentIndex]?.id??'';
+  editingOccurrence = occurrence;
+  go('目标管理');
+  focusEditor('goal-editor','gt');
+}
+
+function closeGoal() {
+  editing = null;
+  parentDraft = '';
+  editingOccurrence = '';
+  render();
+}
+
+function saveGoal() {
+  const title = $('gt').value.trim();
+  const parent = $('gp').value;
+  const kind = $('gk').value;
+  if (!title) return notice('请输入名称');
+  if (kind==='task'&&!parent) return notice('请为任务选择上级目标或项目');
+  if (kind==='task'&&children(editing).length) return notice('含下级事项的目标或项目不能改为任务');
+  const old = goals().find(g=>g.id===editing);
+  const g = {id:old?.id||('g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),
+    title,parent,kind,priority:Number($('gr').value),due:$('gd').value,
+    frequency:$('gf').value,note:$('gn').value,done:old?.done||false};
+  if (old) Object.assign(old,g);
+  else goals().push(g);
+  save();
+  closeGoal();
+}
+
+function toggleGoal(index,selectedDate) {
+  const g = goals()[index];
+  const occurrence = selectedDate||referenceOccurrence(g);
+  const completed = completedOn(g,occurrence);
+  if (!occurrence||occurrence===g.due||frequency(g)==='once') {
+    g.done = !completed;
+  } else {
+    const dates = new Set(Array.isArray(g.completedDates)?g.completedDates:[]);
+    if (completed) dates.delete(occurrence);
+    else dates.add(occurrence);
+    g.completedDates = [...dates].sort();
+  }
+  save();
+  // Refresh card progress while preserving any edits in the open editor.
+  const inputs = ['gt','gp','gk','gr','gd','gf','gn'];
+  const draft = selectedDate?inputs.map(id=>$(id).value):null;
+  render();
+  if (draft) {
+    inputs.forEach((id,i)=>$(id).value=draft[i]);
+    $('occurrence-done')?.focus({preventScroll:true});
+  }
+}
+
+function removeGoal(index) {
+  if (!confirm('删除此事项及所有下级事项？')) return;
+  const {id} = goals()[index];
+  const ids = [id,...descendants(id)];
+  data.goals = goals().filter(g=>!ids.includes(g.id));
+  save();
+  closeGoal();
+}
+
+const experienceCategories = [
+  'Creative Experience','Professional Experience','Social Experience','Physical Experience',
+  'Cultural Experience','Intellectual Experience','Everyday Experience','Other Experience'
+];
+const experienceStatuses = ['好奇','已探索','学习中','能够运用','熟练'];
+const energyOptions = [[-2,'明显耗能'],[-1,'略有耗能'],[0,'平稳'],[1,'略有充电'],[2,'明显充电']];
+const fulfilmentOptions = [[1,'很低'],[2,'偏低'],[3,'一般'],[4,'较高'],[5,'很高']];
+const experiences = ()=>data.experiences??=[];
+let experienceEditing = null;
+
+function validExperience(item) {
+  return item&&typeof item.title==='string'&&['wishlist','archive'].includes(item.list)&&
+    Array.isArray(item.categories)&&item.categories.every(c=>experienceCategories.includes(c))&&
+    experienceStatuses.includes(item.status)&&
+    (item.energy==null||energyOptions.some(([n])=>n===item.energy))&&
+    (item.fulfilment==null||fulfilmentOptions.some(([n])=>n===item.fulfilment))&&
+    (item.date===''||isDate(item.date))&&typeof item.note==='string';
+}
+
+function experiencePage() {
+  const all = experiences();
+  const e = all[experienceEditing]||{};
+  const editingEntry = experienceEditing!==null;
+  const cards = list=>all.map((item,index)=>{
+    if (item.list!==list) return '';
+    return `<article class="experience-card">
+      <h4>${esc(item.title)}</h4>
+      <div class="experience-tags"><span class="experience-status">${esc(item.status)}</span>
+        ${item.categories.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+      ${item.date?`<p>体验日期 · ${esc(item.date)}</p>`:''}
+      ${item.note?`<p class="experience-note">${esc(item.note)}</p>`:''}
+      ${list==='archive'?`<p>${experienceRatings(item)}</p>`:''}
+      <div class="actions"><button onclick="openExperience(${index})">编辑</button>
+        <button onclick="moveExperience(${index})">${list==='wishlist'?'标记已体验':'移回心愿单'}</button>
+        <button onclick="deleteExperience(${index})">删除</button></div>
+    </article>`;
+  }).reverse().join('');
+  return panel(`<h2>体验记录</h2>
+    <div class="actions"><button class="primary" onclick="openExperience()">添加体验</button></div>`)
+    + `<div class="grid experience-lists">
+      ${panel('<h3>Experience Wishlist <small>想体验的事情</small></h3>'+(cards('wishlist')||'<p>心愿单暂无体验。</p>'))}
+      ${panel('<h3>Experience Archive <small>已经体验过的事情</small></h3>'+(cards('archive')||'<p>暂无已体验的记录。</p>'))}
+    </div>`
+    + panel(experienceMap())
+    + `<section class="panel experience-editor" id="experience-editor" ${!editingEntry?'hidden':''}>
+      <h3>${e.title?'编辑体验':'添加体验'}</h3>
+      <form onsubmit="event.preventDefault();saveExperience(this)">
+        <label>体验名称<input id="experience-title" name="title" required value="${esc(e.title)}"></label>
+        <div class="grid">
+          <label>清单<select name="list" onchange="updateExperienceFields(this.form)">${options([['wishlist','想体验的事情'],['archive','已经体验过的事情']],e.list||'wishlist')}</select></label>
+          <label>状态<select name="status">${options(experienceStatuses.map(s=>[s,s]),e.status||experienceStatuses[0])}</select></label>
+        </div>
+        <fieldset class="journal-intake"><legend>体验类别（可多选）</legend>
+          <div class="experience-categories">${experienceCategories.map(c=>`<label><input name="category" type="checkbox" value="${c}" ${e.categories?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div>
+        </fieldset>
+        <fieldset class="journal-intake" id="experience-feelings" ${e.list!=='archive'?'hidden':''}>
+          <legend>体验后的感受</legend>
+          <div class="grid">
+            <label>体验日期<input name="date" type="date" value="${esc(e.date)}"></label>
+            <label>能量<select name="energy">${options([['','未评分'],...energyOptions],e.energy??'')}</select></label>
+            <label>满足感<select name="fulfilment">${options([['','未评分'],...fulfilmentOptions],e.fulfilment??'')}</select></label>
+          </div>
+        </fieldset>
+        <label>备注<textarea name="note" placeholder="想尝试的原因，或体验后的具体感受">${esc(e.note)}</textarea></label>
+        <div class="actions"><button class="primary">保存体验</button><button type="button" onclick="closeExperience()">取消</button></div>
+      </form>
+    </section>`;
+}
+
+function experienceRatings(item) {
+  const energy = energyOptions.find(([v])=>v===item.energy)?.[1]||'未评分';
+  const fulfilment = fulfilmentOptions.find(([v])=>v===item.fulfilment)?.[1]||'未评分';
+  return `能量 · ${energy}　满足感 · ${fulfilment}`;
+}
+
+function experienceMap() {
+  const cells = [...fulfilmentOptions].reverse().map(([y,yLabel])=>`
+    <div class="map-tick">${y}</div>
+    ${energyOptions.map(([x,xLabel])=>{
+      const count = experiences().filter(e=>e.list==='archive'&&e.energy===x&&e.fulfilment===y).length;
+      if (!count) return '<div class="map-cell" aria-hidden="true"></div>';
+      return `<button class="map-cell occupied" aria-pressed="false"
+        aria-label="${xLabel}、满足感${yLabel}，${count} 项体验"
+        onclick="selectExperiencePoint(this,${x},${y})">${count}</button>`;
+    }).join('')}`).join('');
+  const archive = experiences().filter(e=>e.list==='archive');
+  const scored = archive.filter(e=>e.energy!=null&&e.fulfilment!=null).length;
+  return `<h3>Energy &amp; Fulfilment Map <small>能量与满足感地图</small></h3>
+    <p>${scored?`已标记 ${scored} 项，共 ${archive.length} 项已体验记录。点击图中的数字查看同一位置的体验。`:'在归档体验里填入能量和满足感，两项都有评分后就会显示在地图上。'}</p>
+    <div class="experience-map">
+      <div class="map-y">满足感 ↑</div><div class="map-grid">${cells}
+      <div></div>${energyOptions.map(([n])=>`<div class="map-tick">${n>0?'+':''}${n}</div>`).join('')}</div>
+      <div class="map-x">能量 · 耗能 ← 平稳 → 充电</div>
+    </div>
+    <div class="map-selection" id="map-selection" aria-live="polite"></div>`;
+}
+
+function selectExperiencePoint(button,energy,fulfilment) {
+  const previous = button.closest('.map-grid').querySelector('[aria-pressed="true"]');
+  previous?.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-pressed','true');
+  const items = experiences().filter(e=>e.list==='archive'&&e.energy===energy&&e.fulfilment===fulfilment);
+  $('map-selection').innerHTML = `<p>${experienceRatings(items[0])}</p><ul>${items.map(item=>`<li>${esc(item.title)}</li>`).join('')}</ul>`;
+}
+
+function openExperience(index=-1) {
+  experienceEditing = index;
+  render();
+  focusEditor('experience-editor','experience-title');
+}
+
+function closeExperience() {
+  experienceEditing = null;
+  render();
+}
+
+function updateExperienceFields(form) {
+  $('experience-feelings').hidden = form.elements.list.value!=='archive';
+}
+
+function saveExperience(form) {
+  const values = new FormData(form);
+  const title = String(values.get('title')).trim();
+  if (!title) return notice('请输入体验名称');
+  const rating = field=>values.get(field)===''?null:Number(values.get(field));
+  const entry = {
+    title,list:values.get('list'),status:values.get('status'),categories:values.getAll('category'),
+    date:values.get('date'),energy:rating('energy'),fulfilment:rating('fulfilment'),note:String(values.get('note')).trim()
+  };
+  if (experienceEditing<0) experiences().push(entry);
+  else experiences()[experienceEditing] = entry;
+  save();
+  closeExperience();
+}
+
+function moveExperience(index) {
+  const e = experiences()[index];
+  e.list = e.list==='wishlist'?'archive':'wishlist';
+  if (e.list==='archive'&&e.status==='好奇') e.status = '已探索';
+  save();
+  if (e.list==='archive') openExperience(index);
+  else closeExperience();
+}
+
+function deleteExperience(index) {
+  if (!confirm('删除这项体验？')) return;
+  experiences().splice(index,1);
+  save();
+  closeExperience();
+}
+
+render();</script></body></html>
